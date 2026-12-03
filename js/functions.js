@@ -21,3 +21,6 @@ function extractDigits(value){
   return Number(digitsOnly);
 }
 
+stringLengthCheck();
+stringPalindromeCheck();
+extractDigits();
