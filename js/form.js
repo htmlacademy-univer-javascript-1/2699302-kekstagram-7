@@ -1,4 +1,6 @@
-// Находим элементы формы
+import { resetScale } from './scale.js';
+import { resetEffects } from './effects.js';
+
 const uploadForm = document.querySelector('.img-upload__form');
 const uploadInput = uploadForm.querySelector('.img-upload__input');
 const uploadOverlay = uploadForm.querySelector('.img-upload__overlay');
@@ -6,7 +8,6 @@ const cancelButton = uploadForm.querySelector('.img-upload__cancel');
 const hashtagsInput = uploadForm.querySelector('.text__hashtags');
 const descriptionInput = uploadForm.querySelector('.text__description');
 
-// Создаём экземпляр Pristine
 const pristine = new Pristine(uploadForm, {
   classTo: 'img-upload__field-wrapper',
   errorClass: 'img-upload__field-wrapper--invalid',
@@ -28,6 +29,8 @@ function hideForm() {
 
   uploadForm.reset();
   pristine.reset();
+  resetScale();
+  resetEffects();
 }
 
 uploadInput.addEventListener('change', () => {
