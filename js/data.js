@@ -29,14 +29,10 @@ const PHOTO_DESCRIPTIONS = [
 let commentId = 1;
 
 function createComment() {
-  const messageParts = [getRandomElement(COMMENT_MESSAGES)];
-  if (Math.random() > 0.5) {
-    messageParts.push(getRandomElement(COMMENT_MESSAGES));
-  }
   return {
     id: commentId++,
     avatar: `img/avatar-${getRandomInteger(1, 6)}.svg`,
-    message: messageParts.join(' '),
+    message: getRandomElement(COMMENT_MESSAGES),
     name: getRandomElement(COMMENT_NAMES),
   };
 }
