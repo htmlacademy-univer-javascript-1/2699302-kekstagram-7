@@ -113,7 +113,6 @@ uploadForm.addEventListener('submit', (event) => {
   const isValid = pristine.validate();
 
   if (isValid) {
-    console.log('Форма валидна, можно отправлять');
     hideForm();
   }
 });
