@@ -1,3 +1,4 @@
+import { sendFormData } from './api.js';
 import { resetScale } from './scale.js';
 import { resetEffects } from './effects.js';
 
@@ -109,13 +110,57 @@ pristine.addValidator(
   'Комментарий не может быть длиннее 140 символов.'
 );
 
-// Обработка отправки формы
+// Показывает сообщение (успех или ошибку)
+function showNotification(templateId, buttonSelector) {
+  const template = document.querySelector(templateId).content.querySelector('.success, .error');
+  const element = template.cloneNode(true);
+  document.body.appendChild(element);
+
+  // Используем function declaration вместо const, чтобы ESLint не ругался
+  function close() {
+    element.remove();
+    document.removeEventListener('keydown', onEsc);
+  }
+
+  function onEsc(event) {
+    if (event.key === 'Escape') {
+      close();
+    }
+  }
+
+  element.querySelector(buttonSelector).addEventListener('click', close);
+
+  element.addEventListener('click', (event) => {
+    if (event.target === element) {
+      close();
+    }
+  });
+
+  document.addEventListener('keydown', onEsc);
+}
+
+// Обработчик отправки формы
 uploadForm.addEventListener('submit', (event) => {
   event.preventDefault();
 
   const isValid = pristine.validate();
-
-  if (isValid) {
-    hideForm();
+  if (!isValid) {
+    return;
   }
+
+  const formData = new FormData(uploadForm);
+  const submitButton = uploadForm.querySelector('.img-upload__submit');
+  submitButton.disabled = true;
+
+  sendFormData(formData)
+    .then(() => {
+      hideForm();                                       // закрыть и сбросить форму
+      showNotification('#success', '.success__button'); // показать успех
+    })
+    .catch(() => {
+      showNotification('#error', '.error__button');     // показать ошибку
+    })
+    .finally(() => {
+      submitButton.disabled = false;
+    });
 });
