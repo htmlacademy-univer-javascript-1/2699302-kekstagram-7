@@ -28,3 +28,12 @@ export function renderPictures(pictures) {
 
   container.appendChild(fragment);
 }
+
+// Показывает сообщение об ошибке загрузки данных
+export function showLoadError() {
+  const errorTemplate = document.createElement('div');
+  errorTemplate.classList.add('data-error');
+  errorTemplate.textContent = 'Не удалось загрузить фотографии. Попробуйте обновить страницу.';
+  errorTemplate.style.cssText = 'position:fixed;top:0;left:0;right:0;padding:16px;background:#f00;color:#fff;text-align:center;z-index:1000;';
+  document.body.appendChild(errorTemplate);
+}

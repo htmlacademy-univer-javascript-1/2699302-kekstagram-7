@@ -1,8 +1,14 @@
 import './form.js';
 import './scale.js';
 import './effects.js';
-import { createPhotos } from './data.js';
-import { renderPictures } from './gallery.js';
+import { fetchPhotos } from './api.js';
+import { renderPictures, showLoadError } from './gallery.js';
 
-const pictures = createPhotos();
-renderPictures(pictures);
+// Загружаем данные и отрисовываем
+fetchPhotos()
+  .then((pictures) => {
+    renderPictures(pictures);
+  })
+  .catch(() => {
+    showLoadError();
+  });
