@@ -5,6 +5,10 @@ import { openBigPicture } from './big-picture.js';
 const template = document.querySelector('#picture').content.querySelector('.picture');
 const container = document.querySelector('.pictures');
 
+export function clearPictures() {
+  container.querySelectorAll('.picture').forEach((element) => element.remove());
+}
+
 export function renderPictures(pictures) {
   const fragment = document.createDocumentFragment();
 
@@ -19,7 +23,7 @@ export function renderPictures(pictures) {
     pictureElement.querySelector('.picture__comments').textContent = picture.comments.length;
 
     pictureElement.addEventListener('click', (event) => {
-      event.preventDefault(); // чтобы ссылка <a href="#"> не прыгала вверх
+      event.preventDefault();
       openBigPicture(picture);
     });
 
@@ -29,7 +33,6 @@ export function renderPictures(pictures) {
   container.appendChild(fragment);
 }
 
-// Показывает сообщение об ошибке загрузки данных
 export function showLoadError() {
   const errorTemplate = document.createElement('div');
   errorTemplate.classList.add('data-error');

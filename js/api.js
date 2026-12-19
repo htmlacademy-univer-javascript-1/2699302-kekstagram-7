@@ -1,7 +1,6 @@
 const BASE_URL = 'https://29.javascript.htmlacademy.pro/kekstagram';
 const DATA_URL = `${BASE_URL}/data`;
 
-// Загружает данные фотографий с сервера
 export async function fetchPhotos() {
   const response = await fetch(DATA_URL);
 
@@ -12,7 +11,6 @@ export async function fetchPhotos() {
   return response.json();
 }
 
-// Отправляет данные формы на сервер
 export async function sendFormData(formData) {
   const response = await fetch(BASE_URL, {
     method: 'POST',

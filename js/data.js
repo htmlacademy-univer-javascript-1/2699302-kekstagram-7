@@ -1,7 +1,5 @@
 import { getRandomInteger, getRandomElement } from './util.js';
 
-// ===== Данные для генерации =====
-
 const COMMENT_MESSAGES = [
   'Всё отлично!',
   'В целом всё неплохо. Но не всё.',
@@ -24,8 +22,6 @@ const PHOTO_DESCRIPTIONS = [
   'Встреча с друзьями',
 ];
 
-// ===== Генерация комментариев =====
-
 let commentId = 1;
 
 function createComment() {
@@ -45,8 +41,6 @@ function createComments() {
   }
   return comments;
 }
-
-// ===== Генерация фотографий =====
 
 function createPhoto(id) {
   return {
