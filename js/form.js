@@ -18,7 +18,6 @@ const pristine = new Pristine(uploadForm, {
   errorTextClass: 'img-upload__error',
 });
 
-// Показ и скрытие формы
 function showForm() {
   uploadOverlay.classList.remove('hidden');
   document.body.classList.add('modal-open');
@@ -51,7 +50,6 @@ document.addEventListener('keydown', (event) => {
   }
 });
 
-// Проверяет, что хэштеги соответствуют правилам
 function validateHashtags(value) {
   if (value.trim() === '') {
     return true;
@@ -92,14 +90,12 @@ function validateHashtags(value) {
   return true;
 }
 
-// Добавляем валидатор для хэштегов
 pristine.addValidator(
   hashtagsInput,
   validateHashtags,
   'Хэштеги должны начинаться с #, содержать только буквы и цифры, быть не длиннее 20 символов, не повторяться. Максимум 5 хэштегов.'
 );
 
-// Валидация комментария
 function validateDescription(value) {
   return value.length <= 140;
 }
@@ -110,13 +106,11 @@ pristine.addValidator(
   'Комментарий не может быть длиннее 140 символов.'
 );
 
-// Показывает сообщение (успех или ошибку)
 function showNotification(templateId, buttonSelector) {
   const template = document.querySelector(templateId).content.querySelector('.success, .error');
   const element = template.cloneNode(true);
   document.body.appendChild(element);
 
-  // Используем function declaration вместо const, чтобы ESLint не ругался
   function close() {
     element.remove();
     document.removeEventListener('keydown', onEsc);
@@ -139,7 +133,6 @@ function showNotification(templateId, buttonSelector) {
   document.addEventListener('keydown', onEsc);
 }
 
-// Обработчик отправки формы
 uploadForm.addEventListener('submit', (event) => {
   event.preventDefault();
 
@@ -154,11 +147,11 @@ uploadForm.addEventListener('submit', (event) => {
 
   sendFormData(formData)
     .then(() => {
-      hideForm();                                       // закрыть и сбросить форму
-      showNotification('#success', '.success__button'); // показать успех
+      hideForm();
+      showNotification('#success', '.success__button');
     })
     .catch(() => {
-      showNotification('#error', '.error__button');     // показать ошибку
+      showNotification('#error', '.error__button');
     })
     .finally(() => {
       submitButton.disabled = false;
