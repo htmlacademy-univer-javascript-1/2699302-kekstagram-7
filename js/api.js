@@ -1,25 +1,37 @@
-const BASE_URL = 'https://29.javascript.htmlacademy.pro/kekstagram';
-const DATA_URL = `${BASE_URL}/data`;
+const BASE_URL = 'https://32.javascript.htmlacademy.pro/kekstagram/';
+const DATA_URL = `${BASE_URL}data`;
 
-export async function fetchPhotos() {
-  const response = await fetch(DATA_URL);
+function request(url, method, body = null) {
+  return new Promise((resolve, reject) => {
+    const xhr = new XMLHttpRequest();
 
-  if (!response.ok) {
-    throw new Error(`Ошибка загрузки данных: ${response.status}`);
-  }
+    xhr.open(method, url);
+    xhr.responseType = 'json';
 
-  return response.json();
+    xhr.addEventListener('load', () => {
+      if (xhr.status >= 200 && xhr.status < 300) {
+        resolve(xhr.response);
+      } else {
+        reject(new Error(`Ошибка запроса: ${xhr.status}`));
+      }
+    });
+
+    xhr.addEventListener('error', () => {
+      reject(new Error('Ошибка соединения с сервером'));
+    });
+
+    xhr.addEventListener('timeout', () => {
+      reject(new Error('Превышено время ожидания ответа'));
+    });
+
+    xhr.send(body);
+  });
 }
 
-export async function sendFormData(formData) {
-  const response = await fetch(BASE_URL, {
-    method: 'POST',
-    body: formData,
-  });
+export function fetchPhotos() {
+  return request(DATA_URL, 'GET');
+}
 
-  if (!response.ok) {
-    throw new Error(`Ошибка отправки: ${response.status}`);
-  }
-
-  return response.json();
+export function sendFormData(formData) {
+  return request(BASE_URL, 'POST', formData);
 }
