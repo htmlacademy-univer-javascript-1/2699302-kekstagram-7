@@ -22,23 +22,34 @@ const PHOTO_DESCRIPTIONS = [
   'Встреча с друзьями',
 ];
 
+const MIN_AVATAR_ID = 1;
+const MAX_AVATAR_ID = 6;
+const MIN_COMMENT_COUNT = 0;
+const MAX_COMMENT_COUNT = 30;
+const MIN_LIKES = 15;
+const MAX_LIKES = 200;
+const PHOTO_COUNT = 25;
+const FIRST_PHOTO_ID = 1;
+
 let commentId = 1;
 
 function createComment() {
   return {
     id: commentId++,
-    avatar: `img/avatar-${getRandomInteger(1, 6)}.svg`,
+    avatar: `img/avatar-${getRandomInteger(MIN_AVATAR_ID, MAX_AVATAR_ID)}.svg`,
     message: getRandomElement(COMMENT_MESSAGES),
     name: getRandomElement(COMMENT_NAMES),
   };
 }
 
 function createComments() {
-  const count = getRandomInteger(0, 30);
+  const count = getRandomInteger(MIN_COMMENT_COUNT, MAX_COMMENT_COUNT);
   const comments = [];
+
   for (let i = 0; i < count; i++) {
     comments.push(createComment());
   }
+
   return comments;
 }
 
@@ -47,15 +58,17 @@ function createPhoto(id) {
     id,
     url: `photos/${id}.jpg`,
     description: getRandomElement(PHOTO_DESCRIPTIONS),
-    likes: getRandomInteger(15, 200),
+    likes: getRandomInteger(MIN_LIKES, MAX_LIKES),
     comments: createComments(),
   };
 }
 
 export function createPhotos() {
   const photos = [];
-  for (let i = 1; i <= 25; i++) {
+
+  for (let i = FIRST_PHOTO_ID; i <= PHOTO_COUNT; i++) {
     photos.push(createPhoto(i));
   }
+
   return photos;
 }

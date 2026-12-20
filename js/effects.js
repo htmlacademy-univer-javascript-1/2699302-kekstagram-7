@@ -1,90 +1,89 @@
 const EFFECTS = {
   none: {
-    className: 'effects__preview--none',
     min: 0,
     max: 100,
     step: 1,
-    unit: '',
     apply: () => '',
   },
   chrome: {
-    className: 'effects__preview--chrome',
     min: 0,
     max: 1,
     step: 0.1,
-    unit: '',
     apply: (value) => `grayscale(${value})`,
   },
   sepia: {
-    className: 'effects__preview--sepia',
     min: 0,
     max: 1,
     step: 0.1,
-    unit: '',
     apply: (value) => `sepia(${value})`,
   },
   marvin: {
-    className: 'effects__preview--marvin',
     min: 0,
     max: 100,
     step: 1,
-    unit: '%',
     apply: (value) => `invert(${value}%)`,
   },
   phobos: {
-    className: 'effects__preview--phobos',
     min: 0,
     max: 3,
     step: 0.1,
-    unit: 'px',
     apply: (value) => `blur(${value}px)`,
   },
   heat: {
-    className: 'effects__preview--heat',
     min: 1,
     max: 3,
     step: 0.1,
-    unit: '',
     apply: (value) => `brightness(${value})`,
   },
 };
 
 const DEFAULT_EFFECT = 'none';
+const DECIMAL_PLACES = 1;
 
 const effectRadios = document.querySelectorAll('.effects__radio');
 const previewImage = document.querySelector('.img-upload__preview img');
 const effectLevelContainer = document.querySelector('.img-upload__effect-level');
 const effectLevelInput = document.querySelector('.effect-level__value');
 const sliderElement = document.querySelector('.effect-level__slider');
+const defaultRadio = document.querySelector('#effect-none');
 
 let currentEffect = DEFAULT_EFFECT;
 let slider = null;
 
-function createSlider() {
+function roundValue(value, step) {
+  const decimals = step < 1 ? DECIMAL_PLACES : 0;
+  return Number(value.toFixed(decimals));
+}
+
+function applyFilterValue(value) {
+  const config = EFFECTS[currentEffect];
+  const rounded = roundValue(value, config.step);
+
+  effectLevelInput.value = rounded;
+  previewImage.style.filter = config.apply(rounded);
+}
+
+function createSlider(config) {
   if (slider) {
-    return;
+    slider.destroy();
+    slider = null;
   }
+
   noUiSlider.create(sliderElement, {
-    start: [100],
+    start: [config.max],
     connect: 'lower',
-    range: { min: 0, max: 100 },
-    step: 1,
+    range: { min: config.min, max: config.max },
+    step: config.step,
     format: {
       to: (value) => Number(value),
       from: (value) => Number(value),
     },
   });
+
   slider = sliderElement.noUiSlider;
 
   slider.on('update', (values) => {
-    const value = Number(values[0]);
-    const config = EFFECTS[currentEffect];
-    effectLevelInput.value = value;
-    if (currentEffect === 'none') {
-      previewImage.style.filter = '';
-    } else {
-      previewImage.style.filter = config.apply(value);
-    }
+    applyFilterValue(Number(values[0]));
   });
 }
 
@@ -92,40 +91,40 @@ function applyEffect(effectName) {
   currentEffect = effectName;
   const config = EFFECTS[effectName];
 
-  Object.values(EFFECTS).forEach((effect) => {
-    previewImage.classList.remove(effect.className);
-  });
-  previewImage.classList.add(config.className);
-
-  if (effectName === 'none') {
+  if (effectName === DEFAULT_EFFECT) {
     effectLevelContainer.classList.add('hidden');
-    previewImage.style.filter = '';
     effectLevelInput.value = '';
+
+    if (slider) {
+      slider.destroy();
+      slider = null;
+    }
+
+    applyFilterValue(config.min);
     return;
   }
-  effectLevelContainer.classList.remove('hidden');
 
-  createSlider();
-  slider.updateOptions({
-    range: { min: config.min, max: config.max },
-    step: config.step,
-    start: config.max,
-  });
+  effectLevelContainer.classList.remove('hidden');
+  createSlider(config);
+  applyFilterValue(config.max);
+}
+
+function onEffectRadioChange(radio) {
+  if (radio.checked) {
+    applyEffect(radio.value);
+  }
+}
+
+function onEffectChange(event) {
+  onEffectRadioChange(event.target);
 }
 
 effectRadios.forEach((radio) => {
-  radio.addEventListener('change', () => {
-    if (radio.checked) {
-      applyEffect(radio.value);
-    }
-  });
+  radio.addEventListener('change', onEffectChange);
 });
 
 export function resetEffects() {
-  const defaultRadio = document.querySelector('#effect-none');
-  if (defaultRadio) {
-    defaultRadio.checked = true;
-  }
+  defaultRadio.checked = true;
   applyEffect(DEFAULT_EFFECT);
 }
 
