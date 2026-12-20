@@ -1,6 +1,7 @@
 import { sendFormData } from './api.js';
 import { resetScale } from './scale.js';
 import { resetEffects } from './effects.js';
+import { debounce } from './util.js';
 
 const uploadForm = document.querySelector('.img-upload__form');
 const uploadInput = uploadForm.querySelector('.img-upload__input');
@@ -8,6 +9,9 @@ const uploadOverlay = uploadForm.querySelector('.img-upload__overlay');
 const cancelButton = uploadForm.querySelector('.img-upload__cancel');
 const hashtagsInput = uploadForm.querySelector('.text__hashtags');
 const descriptionInput = uploadForm.querySelector('.text__description');
+const previewImage = uploadForm.querySelector('.img-upload__preview img');
+
+const DEFAULT_PREVIEW_SRC = 'img/upload-default-image.jpg';
 
 const pristine = new Pristine(uploadForm, {
   classTo: 'img-upload__field-wrapper',
@@ -31,9 +35,32 @@ function hideForm() {
   pristine.reset();
   resetScale();
   resetEffects();
+
+  previewImage.src = DEFAULT_PREVIEW_SRC;
+}
+
+function loadPreview(file) {
+  if (!file) {
+    previewImage.src = DEFAULT_PREVIEW_SRC;
+    return;
+  }
+
+  const reader = new FileReader();
+
+  reader.addEventListener('load', () => {
+    previewImage.src = reader.result;
+  });
+
+  reader.addEventListener('error', () => {
+    previewImage.src = DEFAULT_PREVIEW_SRC;
+  });
+
+  reader.readAsDataURL(file);
 }
 
 uploadInput.addEventListener('change', () => {
+  const [file] = uploadInput.files;
+  loadPreview(file);
   showForm();
 });
 
@@ -157,3 +184,10 @@ uploadForm.addEventListener('submit', (event) => {
       submitButton.disabled = false;
     });
 });
+
+const debouncedValidate = debounce(() => {
+  pristine.validate();
+}, 500);
+
+hashtagsInput.addEventListener('input', debouncedValidate);
+descriptionInput.addEventListener('input', debouncedValidate);
