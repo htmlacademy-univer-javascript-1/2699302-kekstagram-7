@@ -7,6 +7,7 @@ function request(url, method, body = null) {
 
     xhr.open(method, url);
     xhr.responseType = 'json';
+    xhr.timeout = 10000;
 
     xhr.addEventListener('load', () => {
       if (xhr.status >= 200 && xhr.status < 300) {

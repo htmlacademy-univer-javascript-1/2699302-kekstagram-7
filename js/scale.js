@@ -9,29 +9,35 @@ const smallerButton = document.querySelector('.scale__control--smaller');
 const biggerButton = document.querySelector('.scale__control--bigger');
 const previewImage = document.querySelector('.img-upload__preview img');
 
-let currentScale = DEFAULT_SCALE;
+function getCurrentScale() {
+  return Number.parseInt(scaleInput.value, 10);
+}
 
 function applyScale(value) {
-  currentScale = value;
   scaleInput.value = `${value}%`;
   previewImage.style.transform = `scale(${value / SCALE_DIVIDER})`;
+}
+
+function changeScale(step) {
+  const newValue = getCurrentScale() + step;
+  const limitedValue = Math.min(MAX_SCALE, Math.max(MIN_SCALE, newValue));
+
+  applyScale(limitedValue);
+}
+
+function onSmallerButtonClick() {
+  changeScale(-SCALE_STEP);
+}
+
+function onBiggerButtonClick() {
+  changeScale(SCALE_STEP);
 }
 
 export function resetScale() {
   applyScale(DEFAULT_SCALE);
 }
 
-function onSmallerButtonClick() {
-  const newValue = Math.max(MIN_SCALE, currentScale - SCALE_STEP);
-  applyScale(newValue);
-}
-
-function onBiggerButtonClick() {
-  const newValue = Math.min(MAX_SCALE, currentScale + SCALE_STEP);
-  applyScale(newValue);
-}
-
 smallerButton.addEventListener('click', onSmallerButtonClick);
 biggerButton.addEventListener('click', onBiggerButtonClick);
 
-applyScale(DEFAULT_SCALE);
+resetScale();
