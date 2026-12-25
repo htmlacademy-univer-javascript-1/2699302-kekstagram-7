@@ -3,6 +3,7 @@ import { resetScale } from './scale.js';
 import { resetEffects } from './effects.js';
 import { debounce } from './util.js';
 
+
 const DEFAULT_PREVIEW_SRC = 'img/upload-default-image.jpg';
 const MAX_HASHTAGS = 5;
 const MAX_HASHTAG_LENGTH = 20;
